@@ -1,635 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ML Mastery Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0a0a0f;
-    --surface: #12121a;
-    --border: #1e1e2e;
-    --accent: #7c3aed;
-    --accent2: #06b6d4;
-    --accent3: #f59e0b;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --done: #10b981;
-    --card-bg: #0f0f18;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Learning Tracker</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 20px;
+    }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+    .group {
+      background: #111827;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
 
-  /* Animated grid background */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
-  }
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
 
-  .container {
-    position: relative;
-    z-index: 1;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 48px 24px 80px;
-  }
+    .topics {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 6px;
+      padding-left: 28px;
+    }
 
-  header {
-    margin-bottom: 56px;
-    position: relative;
-  }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
 
-  .header-tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 3px;
-    color: var(--accent2);
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
+    input[type="checkbox"] {
+      transform: scale(1.2);
+      cursor: pointer;
+    }
 
-  h1 {
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -1px;
-    background: linear-gradient(135deg, #fff 0%, #7c3aed 60%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+    .progress {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
 
-  .overall-progress {
-    margin-top: 28px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .progress-bar-wrap {
-    flex: 1;
-    height: 6px;
-    background: var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-
-  .progress-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    width: 0%;
-  }
-
-  .progress-text {
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    color: var(--accent2);
-    min-width: 100px;
-    text-align: right;
-  }
-
-  .groups-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-  }
-
-  .group-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    transition: border-color 0.3s, transform 0.2s;
-    position: relative;
-  }
-
-  .group-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-
-  .group-card.completed {
-    border-color: var(--done);
-  }
-
-  .group-card.completed .group-header {
-    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(16,185,129,0.04));
-  }
-
-  .group-header {
-    padding: 20px 20px 16px;
-    background: linear-gradient(135deg, rgba(124,58,237,0.1), transparent);
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .group-header-left {
-    flex: 1;
-  }
-
-  .group-number {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-
-  .group-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.1px;
-    line-height: 1.4;
-  }
-
-  .group-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-  }
-
-  .group-progress-mini {
-    flex: 1;
-    height: 3px;
-    background: var(--border);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-
-  .group-progress-mini-fill {
-    height: 100%;
-    border-radius: 2px;
-    background: var(--accent);
-    transition: width 0.4s ease;
-  }
-
-  .group-count {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .group-check {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.3s;
-    margin-top: 2px;
-    cursor: pointer;
-    position: relative;
-  }
-
-  .group-check svg {
-    width: 14px;
-    height: 14px;
-    opacity: 0;
-    transition: opacity 0.3s;
-    stroke: #fff;
-  }
-
-  .group-card.completed .group-check {
-    background: var(--done);
-    border-color: var(--done);
-    box-shadow: 0 0 16px rgba(16,185,129,0.4);
-  }
-
-  .group-card.completed .group-check svg {
-    opacity: 1;
-  }
-
-  .group-check-tooltip {
-    position: absolute;
-    right: calc(100% + 8px);
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 10px;
-    color: var(--muted);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-    font-family: 'DM Mono', monospace; .group-check-tooltip {
-    opacity: 1;
-  }
-
-  .toggle-btn {
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-    flex-shrink: 0;
-    transition: transform 0.3s;
-    margin-top: 4px;
-  }
-
-  .toggle-btn svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .group-card.open .toggle-btn {
-    transform: rotate(180deg);
-  }
-
-  .topics-list {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .group-card.open .topics-list {
-    max-height: 1000px;
-  }
-
-  .topics-inner {
-    padding: 4px 20px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .topic-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.15s;
-    user-select: none;
-  }
-
-  .topic-item:hover {
-    background: rgba(124,58,237,0.08);
-  }
-
-  .topic-check {
-    width: 18px;
-    height: 18px;
-    border-radius: 4px;
-    border: 1.5px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.2s;
-  }
-
-  .topic-check svg {
-    width: 10px;
-    height: 10px;
-    opacity: 0;
-    transition: opacity 0.2s;
-    stroke: #fff;
-  }
-
-  .topic-item.checked .topic-check {
-    background: var(--done);
-    border-color: var(--done);
-  }
-
-  .topic-item.checked .topic-check svg {
-    opacity: 1;
-  }
-
-  .topic-item.checked .topic-label {
-    color: var(--muted);
-    text-decoration: line-through;
-  }
-
-  .topic-label {
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--text);
-    transition: color 0.2s;
-    line-height: 1.5;
-  }
-
-  /* Accent colors per group */
-  .group-card[data-accent="cyan"] .group-progress-mini-fill { background: var(--accent2); }
-  .group-card[data-accent="amber"] .group-progress-mini-fill { background: var(--accent3); }
-  .group-card[data-accent="rose"] .group-progress-mini-fill { background: #f43f5e; }
-  .group-card[data-accent="violet"] .group-progress-mini-fill { background: var(--accent); }
-  .group-card[data-accent="cyan"] .group-header { background: linear-gradient(135deg, rgba(6,182,212,0.1), transparent); }
-  .group-card[data-accent="amber"] .group-header { background: linear-gradient(135deg, rgba(245,158,11,0.1), transparent); }
-  .group-card[data-accent="rose"] .group-header { background: linear-gradient(135deg, rgba(244,63,94,0.1), transparent); }
-
-  /* Confetti burst animation */
-  @keyframes pop {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.25); }
-    100% { transform: scale(1); }
-  }
-
-  .group-card.just-completed .group-check {
-    animation: pop 0.4s ease;
-  }
-
-  /* Stats bar at top */
-  .stats-row {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 36px;
-    flex-wrap: wrap;
-  }
-
-  .stat-chip {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .stat-val {
-    font-family: 'DM Mono', monospace;
-    font-size: 22px;
-    font-weight: 500;
-    color: var(--accent2);
-  }
-
-  .stat-label {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-</style>
+    .complete {
+      color: #22c55e;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="header-tag">Learning Path Tracker</div>
-    <h1>ML Mastery</h1>
-    <div class="overall-progress">
-      <div class="progress-bar-wrap">
-        <div class="progress-bar-fill" id="overallBar"></div>
-      </div>
-      <div class="progress-text" id="overallText">0 / 0</div>
-    </div>
-  </header>
+  <h1>🚀 ML Mastery Tracker</h1>
 
-  <div class="stats-row">
-    <div class="stat-chip">
-      <div class="stat-val" id="statTopics">0</div>
-      <div class="stat-label">Topics Done</div>
-    </div>
-    <div class="stat-chip">
-      <div class="stat-val" id="statGroups">0</div>
-      <div class="stat-label">Groups Complete</div>
-    </div>
-    <div class="stat-chip">
-      <div class="stat-val" id="statPct">0%</div>
-      <div class="stat-label">Overall</div>
-    </div>
-  </div>
+  <div id="container"></div>
 
-  <div class="groups-grid" id="groupsGrid"></div>
-</div>
+  <script>
+    const syllabus = {
+      "Data Analysis and Visualisation": [
+        "Numpy, Pandas","Matplotlib","Seaborn","Probability",
+        "Conditional Probability & Bayes Theorem","Combinatorics",
+        "Descriptive Statistics","Probability Distributions 1",
+        "Central Limit Theorem","Z-test","T-test","Chi-Sqaure",
+        "ANOVA","Correlation"
+      ],
+      "Maths for ML": [
+        "Dot Products & Hyperplans","Half Spaces & Distances",
+        "Losses & Minimization","Calculus Refresher",
+        "Gradient Descent & Implementation"
+      ],
+      "Traditional ML": [
+        "Linear Regression","Logistic Regression","K-Nearest Neighbour",
+        "Decision Tree","Random Forest","Bagging","Boosting",
+        "Naive Bayes","SVM","K-Means","Hierarchical","GMM",
+        "DBSCAN","Anomaly Detection","Isolation Forest",
+        "Local Outlier Factor","PCA","T-SNE"
+      ],
+      "Deep Learning": [
+        "Neurons","Multi-Layer Perceptron",
+        "Implementing Neural Networks from Scratch","Regression",
+        "Classification with NN","TensorFlow","Keras","PyTorch",
+        "Model Interpretability","Natural Language Processing (NLP)",
+        "Word Embeddings and Representation","RNNs","LSTM",
+        "Attention","Transformers"
+      ],
+      "Time Series & Recommender System": [
+        "Time Series Data","Interpolation Missing Data and Anomalies",
+        "Trend","Moving Average","Time Series Decomposition",
+        "SES","DES","TES","DF-Test","Stationarizing",
+        "Autocorrelation","ARIMA Family of Models","SARIMA",
+        "SARIMAX","Prophet","TimesNet","Market Basket Analysis",
+        "Apriori Algorithm","Content-Based Recommender System",
+        "Collaborative Filtering","Matrix Factorization"
+      ],
+      "Gen AI": [
+        "Transformer","VAEs and GAN Architectures","LLM APIs",
+        "Open Source Gen AI Models with HuggingFace","Speech Models",
+        "Moderating","Evaluating LLMs","RAGs","LangChain",
+        "Cross Encoder Reranking","MMR","BM25","Advanced RAGs",
+        "LLM Agents","Vision Gen AI Models",
+        "Fine-Tuning LLMs (LoRA, QLoRA, RAFT)"
+      ],
+      "MLops, LLMops, and ML System Design": [
+        "Streamlit, Flask","Git and GitHub","GitHub Actions",
+        "Docker","CI/CD","AWS ECS","ECR","MLFlow","Optuna",
+        "BentoML","Kubeflow","AWS SageMaker","Feature Store",
+        "Model Registry"
+      ],
+      "Big Data": [
+        "Spark","PySpark","Spark Clustering","RDD",
+        "Spark Streaming","Kafka"
+      ],
+      "Reinforcement Learning": [
+        "Reinforcement Learning","Basics of Dynamic Programming",
+        "Policy Definition","Bandit Algorithms","Markov Decision Process",
+        "Monte Carlo Method","Q-Learning",
+        "SARSA (State-Action-Reward-State-Action)",
+        "Deep Q-Learning (in TensorFlow)","Gymnasium Environment",
+        "Multi-Agent Reinforcement Learning with TensorFlow",
+        "Cooperative vs Competitive Agents","ELO Scoring for Agents"
+      ]
+    };
 
-<script>
-const data = [
-  {
-    title: "Data Analysis and Visualisation",
-    accent: "cyan",
-    topics: ["Numpy, Pandas","Matplotlib","Seaborn"]
-  },
-  {
-    title: "Probability",
-    accent: "violet",
-    topics: ["Conditional Probability & Bayes Theorem","Combinatorics","Descriptive Statistics","Probability Distributions 1","Central Limit Theorem","Z-test","T-test","Chi-Square","ANOVA","Correlation"]
-  },
-  {
-    title: "Maths for ML",
-    accent: "amber",
-    topics: ["Dot Products & Hyperplanes","Half Spaces & Distances","Losses & Minimization","Calculus Refresher","Gradient Descent & Implementation"]
-  },
-  {
-    title: "Traditional ML",
-    accent: "rose",
-    topics: ["Linear Regression","Logistic Regression","K-Nearest Neighbour","Decision Tree","Random Forest","Bagging","Boosting","Naive Bayes","SVM","K-Means","Hierarchical","GMM","DBSCAN","Anomaly Detection","Isolation Forest","Local Outlier Factor","PCA","T-SNE"]
-  },
-  {
-    title: "Deep Learning",
-    accent: "violet",
-    topics: ["Neurons","Multi-Layer Perceptron","Implementing Neural Networks from Scratch","Regression","Classification with NN","TensorFlow","Keras","PyTorch","Model Interpretability"]
-  },
-  {
-    title: "Natural Language Processing (NLP)",
-    accent: "cyan",
-    topics: ["Word Embeddings and Representation","RNNs","LSTM","Attention","Transformers"]
-  },
-  {
-    title: "Time Series & Recommender System",
-    accent: "amber",
-    topics: ["Time Series Data","Interpolation Missing Data and Anomalies","Trend","Moving Average","Time Series Decomposition","SES","DES","TES","DF-Test","Stationarizing","Autocorrelation","ARIMA Family of Models","SARIMA","SARIMAX","Prophet","TimesNet","Market Basket Analysis","Apriori Algorithm","Content-Based Recommender System","Collaborative Filtering","Matrix Factorization"]
-  },
-  {
-    title: "Gen AI",
-    accent: "rose",
-    topics: ["Transformer","VAEs and GAN Architectures","LLM APIs","Open Source Gen AI Models with HuggingFace","Speech Models","Moderating","Evaluating LLMs","RAGs","LangChain","Cross Encoder Reranking","MMR","BM25","Advanced RAGs","LLM Agents","Vision Gen AI Models","Fine-Tuning LLMs (LoRA, QLoRA, RAFT)"]
-  },
-  {
-    title: "MLOps, LLMOps, and ML System Design",
-    accent: "violet",
-    topics: ["Streamlit, Flask","Git and GitHub","GitHub Actions","Docker","CI/CD","AWS ECS","ECR","MLFlow","Optuna","BentoML","Kubeflow","AWS SageMaker","Feature Store","Model Registry"]
-  },
-  {
-    title: "Big Data",
-    accent: "cyan",
-    topics: ["Spark","PySpark","Spark Clustering","RDD","Spark Streaming","Kafka"]
-  },
-  {
-    title: "Reinforcement Learning",
-    accent: "amber",
-    topics: ["Reinforcement Learning","Basics of Dynamic Programming","Policy Definition","Bandit Algorithms","Markov Decision Process","Monte Carlo Method","Q-Learning","SARSA (State-Action-Reward-State-Action)","Deep Q-Learning (in TensorFlow)","Gymnasium Environment","Multi-Agent Reinforcement Learning with TensorFlow","Cooperative vs Competitive Agents","ELO Scoring for Agents"]
-  }
-];
+    const container = document.getElementById("container");
 
-// Load saved state
-let state = JSON.parse(localStorage.getItem('mltracker') || '{}');
+    function updateGroup(groupDiv) {
+      const topicChecks = groupDiv.querySelectorAll(".topic");
+      const groupCheck = groupDiv.querySelector(".group-check");
+      const progress = groupDiv.querySelector(".progress");
 
-const totalTopics = data.reduce((s, g) => s + g.topics.length, 0);
+      const total = topicChecks.length;
+      const done = [...topicChecks].filter(c => c.checked).length;
 
-function saveState() {
-  localStorage.setItem('mltracker', JSON.stringify(state));
-}
+      groupCheck.checked = done === total;
+      progress.textContent = `${done}/${total} completed`;
 
-function getGroupKey(i) { return `g${i}`; }
-function getTopicKey(gi, ti) { return `g${gi}t${ti}`; }
-
-function countGroupDone(gi) {
-  return data[gi].topics.filter((_, ti) => state[getTopicKey(gi, ti)]).length;
-}
-
-function isGroupComplete(gi) {
-  return countGroupDone(gi) === data[gi].topics.length;
-}
-
-function updateStats() {
-  let totalDone = 0;
-  let groupsDone = 0;
-  data.forEach((g, gi) => {
-    const done = countGroupDone(gi);
-    totalDone += done;
-    if (done === g.topics.length) groupsDone++;
-  });
-  const pct = Math.round((totalDone / totalTopics) * 100);
-  document.getElementById('overallBar').style.width = pct + '%';
-  document.getElementById('overallText').textContent = `${totalDone} / ${totalTopics}`;
-  document.getElementById('statTopics').textContent = totalDone;
-  document.getElementById('statGroups').textContent = groupsDone;
-  document.getElementById('statPct').textContent = pct + '%';
-}
-
-function updateGroupCard(gi) {
-  const card = document.getElementById(`card-${gi}`);
-  const done = countGroupDone(gi);
-  const total = data[gi].topics.length;
-  const pct = (done / total) * 100;
-
-  card.querySelector('.group-progress-mini-fill').style.width = pct + '%';
-  card.querySelector('.group-count').textContent = `${done}/${total}`;
-
-  const complete = isGroupComplete(gi);
-  if (complete) {
-    if (!card.classList.contains('completed')) {
-      card.classList.add('completed', 'just-completed');
-      setTimeout(() => card.classList.remove('just-completed'), 500);
+      if (done === total) {
+        progress.classList.add("complete");
+        progress.textContent += " ✓ Group Complete";
+      } else {
+        progress.classList.remove("complete");
+      }
     }
-  } else {
-    card.classList.remove('completed');
-  }
-}
 
-function render() {
-  const grid = document.getElementById('groupsGrid');
-  grid.innerHTML = '';
+    Object.entries(syllabus).forEach(([groupName, topics], gi) => {
+      const groupDiv = document.createElement("div");
+      groupDiv.className = "group";
 
-  data.forEach((group, gi) => {
-    const done = countGroupDone(gi);
-    const total = group.topics.length;
-    const pct = (done / total) * 100;
-    const complete = isGroupComplete(gi);
+      const header = document.createElement("div");
+      header.className = "group-header";
 
-    const card = document.createElement('div');
-    card.className = `group-card${complete ? ' completed' : ''}`;
-    card.id = `card-${gi}`;
-    card.setAttribute('data-accent', group.accent || 'violet');
+      const groupCheck = document.createElement("input");
+      groupCheck.type = "checkbox";
+      groupCheck.className = "group-check";
+      groupCheck.disabled = true;
 
-    const checkSVG = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      header.appendChild(groupCheck);
+      header.appendChild(document.createTextNode(groupName));
 
-    card.innerHTML = `
-      <div class="group-header" onclick="toggleCard(${gi}, event)">
-        <div class="group-header-left">
-          <div class="group-number">MODULE ${String(gi+1).padStart(2,'0')}</div>
-          <div class="group-title">${group.title}</div>
-          <div class="group-meta">
-            <div class="group-progress-mini">
-              <div class="group-progress-mini-fill" style="width:${pct}%"></div>
-            </div>
-            <div class="group-count">${done}/${total}</div>
-          </div>
-        </div>
-        <div class="group-check" id="gcheck-${gi}" onclick="toggleGroupCheck(${gi}, event)" title="">
-          ${checkSVG}
-          <div class="group-check-tooltip">${complete ? 'completed!' : 'finish all topics'}</div>
-        </div>
-        <div class="toggle-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </div>
-      </div>
-      <div class="topics-list">
-        <div class="topics-inner" id="topics-${gi}">
-          ${group.topics.map((topic, ti) => `
-            <div class="topic-item${state[getTopicKey(gi,ti)] ? ' checked' : ''}" id="topic-${gi}-${ti}" onclick="toggleTopic(${gi},${ti})">
-              <div class="topic-check">${checkSVG}</div>
-              <div class="topic-label">${topic}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
+      const topicsDiv = document.createElement("div");
+      topicsDiv.className = "topics";
 
-    grid.appendChild(card);
-  });
+      topics.forEach((topic, ti) => {
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "topic";
 
-  updateStats();
-}
+        checkbox.addEventListener("change", () => updateGroup(groupDiv));
 
-function toggleCard(gi, e) {
-  // Don't toggle if clicking the group check
-  const card = document.getElementById(`card-${gi}`);
-  card.classList.toggle('open');
-}
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(topic));
+        topicsDiv.appendChild(label);
+      });
 
-function toggleGroupCheck(gi, e) {
-  e.stopPropagation();
-  if (!isGroupComplete(gi)) return; // only allow if all topics done
-  // Toggle - if complete, uncheck all; can't check if not complete
-  const complete = isGroupComplete(gi);
-  if (complete) {
-    // uncheck all topics in the group
-    data[gi].topics.forEach((_, ti) => {
-      state[getTopicKey(gi, ti)] = false;
-      const el = document.getElementById(`topic-${gi}-${ti}`);
-      if (el) el.classList.remove('checked');
+      const progress = document.createElement("div");
+      progress.className = "progress";
+      progress.textContent = `0/${topics.length} completed`;
+
+      groupDiv.appendChild(header);
+      groupDiv.appendChild(topicsDiv);
+      groupDiv.appendChild(progress);
+      container.appendChild(groupDiv);
     });
-    saveState();
-    updateGroupCard(gi);
-    updateStats();
-  }
-}
-
-function toggleTopic(gi, ti) {
-  const key = getTopicKey(gi, ti);
-  state[key] = !state[key];
-  const el = document.getElementById(`topic-${gi}-${ti}`);
-  el.classList.toggle('checked', state[key]);
-  saveState();
-  updateGroupCard(gi);
-  updateStats();
-}
-
-render();
-</script>
+  </script>
 </body>
 </html>
